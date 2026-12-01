@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_favorite.html' import favorite with context %}
+{% block content %}
+<section class="search-hero" aria-labelledby="discovery-title">
+  <div class="hero-copy"><p class="eyebrow">Fra Trolla. For flere nabolag.</p><h1 id="discovery-title">Du trenger ikke eie<br><span>alt du trenger.</span></h1><p>Lån gratis eller lei av folk i nærheten. Fra drill til gitar — finn det som gjør planen din mulig.</p><div class="hero-tags"><span>Gratis og leie</span><span>En tydelig avtale</span><span>Mindre kjøp. Mer bruk.</span></div></div>
+  <form method="get" action="{{ url_for('catalogue.index') }}" class="search-panel" aria-label="Finn gjenstander">
+    {% if filters.favorites %}<input type="hidden" name="favorites" value="1">{% endif %}
+    <h2>Hva trenger du?</h2>
+    <div class="search-grid"><div><label for="q">Gjenstand</label><input id="q" name="q" type="search" placeholder="Drill, sag, renser …" maxlength="120" value="{{ filters.q }}"></div><div><label for="search-area">Område</label><input id="search-area" name="area" placeholder="Trolla, Molde, Oslo …" maxlength="120" value="{{ filters.area }}"></div></div>
+    <div class="date-grid"><div><label for="search-start">Fra og med</label><input id="search-start" name="start_date" type="date" min="{{ today }}" value="{{ filters.start_date }}"></div><div><label for="search-end">Til og med</label><input id="search-end" name="end_date" type="date" min="{{ today }}" value="{{ filters.end_date }}"></div></div>
+    <p class="field-help">Datoer er valgfrie. Velger du begge, skjuler vi ting med kjente bookingkonflikter og viser totalprisen.</p>
+    <details class="search-filters" {{ 'open' if filters.category or filters.mode or filters.max_price or filters.sort in ('price', 'price_desc') else '' }}><summary>Flere filtre <span>kategori, pris og sortering</span></summary>
+      <div class="filter-grid"><div><label for="category">Kategori</label><select id="category" name="category"><option value="">Alle kategorier</option>{% for key,label in categories.items() %}<option value="{{ key }}" {{ 'selected' if filters.category == key else '' }}>{{ label }}</option>{% endfor %}</select></div><div><label for="mode">Prisvalg</label><select id="mode" name="mode"><option value="">Gratis og leie</option><option value="free" {{ 'selected' if filters.mode == 'free' else '' }}>Bare gratis</option><option value="rental" {{ 'selected' if filters.mode == 'rental' else '' }}>Bare leie</option></select></div><div><label for="max_price">Makspris per dag (kr)</label><input id="max_price" name="max_price" inputmode="decimal" placeholder="Valgfritt" maxlength="8" value="{{ filters.max_price }}"></div><div><label for="sort">Sorter</label><select id="sort" name="sort"><option value="newest">Nyeste først</option><option value="price" {{ 'selected' if filters.sort == 'price' else '' }}>Laveste pris først</option><option value="price_desc" {{ 'selected' if filters.sort == 'price_desc' else '' }}>Høyeste pris først</option></select></div></div>
+    </details>
+    <div class="search-actions"><button>Finn ting</button><a href="{{ url_for('catalogue.index') }}">Nullstill filtre</a></div>
+  </form>
+</section>
+<nav class="browse-categories" aria-labelledby="browse-categories-title">
+  <h2 id="browse-categories-title">Bla etter kategori</h2>
+  <div class="category-shortcuts">
+    {% for choice in category_links %}
+    <a href="{{ choice.url }}"{% if filters.category == choice.key %} aria-current="page"{% endif %}>{{ choice.label }}</a>
+    {% endfor %}
+  </div>
+</nav>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if active_filters %}<div class="active-filters" aria-label="Aktive filtre">{% for filter in active_filters %}<a href="{{ filter.url }}" aria-label="Fjern {{ filter.label }}">{{ filter.label }} <span aria-hidden="true">×</span></a>{% endfor %}</div>{% endif %}
+<section class="results" aria-labelledby="results-title">
+  <div class="section-heading"><div><p class="eyebrow">{{ 'Dine lagrede ting' if filters.favorites else 'Utforsk gjenstander' }}</p><h2 id="results-title">{{ items|length }} treff</h2></div><span>{% if days %}Totalpris for {{ days }} kalenderdag{{ 'er' if days != 1 else '' }} · eieren må godkjenne{% else %}Velg datoer for ledighet og totalpris{% endif %}</span></div>
+  <details class="map-panel" data-map-mode="browse" data-groups="{{ map_groups|tojson|forceescape }}"><summary>Vis treffene på kart</summary><p>Omtrentlige områder, ikke hjemmeadresser. Like plasseringer samles i én markør. Oppføringer uten kartplassering vises fortsatt i listen.</p><p class="muted">Når du åpner kartet, hentes kartbilder fra OpenStreetMap. Leverandøren får IP-adressen og kartområdet som vises. Ingen navn, meldinger eller oppføringstekst sendes dit.</p><div class="map-canvas" aria-label="Kart over omtrentlige områder"></div><p class="map-status" role="status"></p><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Rapporter feil i grunnkartet</a><noscript><p>Slå på JavaScript for kartet. Søk og listen fungerer uten.</p></noscript></details>
+  <div class="cards">{% for item in items %}<article class="card">
+    <a class="card-main" href="{{ url_for('catalogue.detail', item_id=item.id, **detail_dates) }}"><div class="card-photo"><img loading="lazy" src="{{ url_for('catalogue.image', filename=item.image) }}" alt="Bilde av {{ item.title }}"><span class="card-category">{{ categories[item.category] }}</span></div><div class="card-body"><p class="eyebrow">{{ item.area }}</p><h3>{{ item.title }}</h3><p class="card-price">{{ (item.daily_price_ore|money) ~ ' per dag' if item.daily_price_ore else 'Gratis utlån' }}</p>{% if days %}<p class="period-price">{{ (item.daily_price_ore * days)|money }} totalt · {{ days }} dag{{ 'er' if days != 1 else '' }}</p><p class="availability-label">Ingen kjent bookingkonflikt</p>{% endif %}<p class="card-condition">{{ item.condition }}</p><p class="muted">Delt av {{ item.owner_name }}</p></div></a>
+    {{ favorite(item, favorite_return, true) }}
+  </article>{% else %}<div class="empty"><h3>{{ 'Ingen gjenstander ennå' if catalogue_empty else 'Ingen favoritter i dette søket' if filters.favorites else 'Ingen treff akkurat nå' }}</h3><p>{% if catalogue_empty %}Logg inn og legg ut den første gjenstanden for å komme i gang.{% elif filters.favorites %}Lagre en gjenstand med hjertet for å finne den igjen her. Prøv å fjerne filtre hvis du allerede har lagret noe.{% else %}Prøv et annet søkeord, et større område eller andre datoer. Du kan også fjerne ett filter om gangen.{% endif %}</p><a class="button" href="{{ url_for('catalogue.index') }}">Se alle gjenstander</a></div>{% endfor %}</div>
+</section>
+<section class="how-it-works" aria-labelledby="how-title"><h2 id="how-title">Fra behov til tilbakelevering.</h2><div class="journey-steps"><article><span>01</span><h3>Finn det du trenger</h3><p>Søk etter en ting, et område og datoer som passer.</p></article><article><span>02</span><h3>Avtal med eieren</h3><p>Send en forespørsel. Eieren godkjenner, og dere avtaler henting i meldinger.</p></article><article><span>03</span><h3>Bruk. Lever. Del igjen.</h3><p>Følg lånet her, og la eieren bekrefte tilbakeleveringen etter kontroll.</p></article></div></section>
+{% if config.COMMUNITY_ENABLED %}<section class="neighborhood-teaser"><div><p class="eyebrow">Ikke bare ting. Folk også.</p><h2>Det skjer noe når naboer møtes.</h2><p>En prat, en vennetjeneste eller en idé til noe hyggelig. Utforsk den lokale samfunnsprototypen.</p></div><a class="button" href="{{ url_for('community.index') }}">Åpne Nabolaget →</a></section>{% endif %}
+<p class="muted">Testdemo med fiktive data, ikke ekte tilbud. Ledighet er et øyeblikksbilde, ikke en reservasjon. Ingen betaling, forsikring eller identitetsverifisering. Eieren godkjenner før noe reserveres.</p>
+{% endblock %}

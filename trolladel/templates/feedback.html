@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}Gi tilbakemelding{% endblock %}{% block content %}
+<section class="form-panel"><p class="eyebrow">Hjelp oss å gjøre TrollaDel bedre</p><h1>Hvordan var det å bruke siden?</h1>
+<p>Dette er en test. Ingen ekte lån, betalinger eller avtaler blir gjort.</p>
+<p class="muted">Ikke skriv navn, kontaktopplysninger eller andre personlige detaljer. Vi lagrer vurderingen, teksten og tidspunktet for å forbedre siden. Svarene er ikke offentlige. En tilfeldig nettleserkode brukes for å begrense gjentatte innsendinger; skjemaet lagrer ikke IP-adressen din. Ved nettdrift kan driftstjenesten føre tekniske besøkslogger, inkludert IP-adresse.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="submission_token" value="{{ session['feedback_submission'] }}">
+<label for="rating">Hvor enkelt var det? (1–5)</label><select id="rating" name="rating" required><option value="">Velg vurdering</option>{% for number, label in [(1,'Veldig vanskelig'),(2,'Litt vanskelig'),(3,'Helt greit'),(4,'Enkelt'),(5,'Veldig enkelt')] %}<option value="{{ number }}" {% if request.form.get('rating') == number|string %}selected{% endif %}>{{ number }} – {{ label }}</option>{% endfor %}</select>
+<label for="worked">Hva fungerte bra?</label><textarea id="worked" name="worked" rows="3" maxlength="1000">{{ request.form.get('worked', '') }}</textarea>
+<label for="improve">Hva bør vi forbedre, eller hva manglet?</label><textarea id="improve" name="improve" rows="4" maxlength="1000">{{ request.form.get('improve', '') }}</textarea>
+<p class="muted">Skriv i minst ett tekstfelt. Maks 1000 tegn per felt.</p><button>Send tilbakemelding</button></form></section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Logg inn{% endblock %}{% block content %}
+<div class="form-panel"><p class="eyebrow">Trygg lokal øvelse</p><h1>Logg inn i demoen</h1><p>Bruk <strong>astrid</strong>, <strong>bjorn</strong> eller <strong>celine</strong>. Alle har passord <strong>Demo26!</strong>. Astrid eier startgjenstanden. Kontoene er fiktive; innlogging er ikke identitetskontroll.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ url_for('auth.login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ destination }}"><p class="field-help">Etter innlogging går du tilbake til valgt side. Ingen forespørsel eller kommentar sendes automatisk.</p><label for="username">Brukernavn</label><input id="username" name="username" autocomplete="username" required value="{{ request.form.get('username', '') }}"><label for="password">Passord</label><input id="password" name="password" type="password" autocomplete="current-password" required><button>Logg inn</button></form></div>
+{% endblock %}

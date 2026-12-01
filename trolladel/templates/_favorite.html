@@ -1,0 +1,10 @@
+{% macro favorite(item, destination, compact=false) %}
+{% if current_user %}
+<form class="favorite-form {{ 'on-card' if compact else '' }}" method="post" action="{{ url_for('catalogue.save_favorite', item_id=item.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="saved" value="{{ '0' if item.id in favorite_ids else '1' }}">
+  <input type="hidden" name="next" value="{{ destination }}">
+  <button class="favorite-button {{ 'is-saved' if item.id in favorite_ids else '' }}" aria-pressed="{{ 'true' if item.id in favorite_ids else 'false' }}" aria-label="{{ 'Fjern fra favoritter' if item.id in favorite_ids else 'Lagre som favoritt' }}: {{ item.title }}"><span aria-hidden="true">{{ '♥' if item.id in favorite_ids else '♡' }}</span>{% if not compact %}{{ 'Lagret i favoritter' if item.id in favorite_ids else 'Lagre som favoritt' }}{% endif %}</button>
+</form>
+{% elif compact %}<a class="favorite-login" href="{{ url_for('auth.login', next=login_return) }}" aria-label="Logg inn for å lagre {{ item.title }} som favoritt"><span aria-hidden="true">♡</span></a>{% endif %}
+{% endmacro %}

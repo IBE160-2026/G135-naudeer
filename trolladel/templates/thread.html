@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Samtale om {{ loan.title }}{% endblock %}{% block content %}
+<a href="{{ url_for('inbox.index') }}">← Meldinger</a><div class="form-panel"><h1>{{ loan.title }}</h1><p>Eier: {{ loan.owner_name }} · Låntaker: {{ loan.borrower_name }}</p><a href="{{ url_for('loans.detail', loan_id=loan.id) }}">Se lånet og neste handling</a><p class="muted">Meldinger endrer ikke lånestatus. Avlysning, godkjenning og retur gjøres på lånesiden. Kun fiktive opplysninger; tider vises i UTC.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary" name="action" value="read">Merk samtalen som lest</button></form>
+<div class="messages">{% for message in messages %}<article class="message {{ 'mine' if message.sender_id == current_user.id else '' }}"><p class="muted">{{ message.name }} · {{ message.created_at }} UTC</p><p class="message-body">{{ message.body }}</p></article>{% else %}<p>Ingen meldinger ennå. Her kan dere avtale henting og stille spørsmål.</p>{% endfor %}</div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="body">Melding</label><textarea id="body" name="body" maxlength="2000" rows="3" required placeholder="For eksempel: Passer det å hente kl. 18?">{{ body }}</textarea><button name="action" value="send">Send melding</button></form>
+<details><summary>Låneoppdateringer</summary><ul>{% for event in events %}<li>{{ event_labels.get(event.action, event.action) }} · {{ event.name }} · {{ event.occurred_at }} UTC</li>{% endfor %}</ul></details></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Rediger innlegg · Nabolaget{% endblock %}
+{% block content %}
+<a href="{{ url_for('community.detail', post_id=post.id) }}">← Til innlegget</a>
+<section class="form-panel">
+  <p class="eyebrow">Små rettelser, samme samtale</p>
+  <h1>Rediger innleggets tekst</h1>
+  <p>{{ community_kinds[post.kind] }} · {{ community_places[post.place] }} · versjon {{ post.version }}</p>
+  <p>Du kan rette tittel og beskrivelse. Område, innleggstype, salgspris og tidligere svar endres ikke her. Lån og leie er fortsatt i gjenstandskatalogen.</p>
+  <p class="notice">Bare fiktiv tekst i denne lokale skoleprototypen. Redigering er ikke ny anbudsavtale, handel eller betaling. Svar kan være skrevet før en rettelse.</p>
+  {% if error %}<p class="error" role="alert">{{ error }} Utkastet er beholdt nedenfor.</p>{% endif %}
+  <form method="post" action="{{ url_for('community.edit', post_id=post.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="version" value="{{ values.version }}">
+    <label for="edit-title">Tittel</label>
+    <input id="edit-title" name="title" maxlength="120" required value="{{ values.title }}">
+    <label for="edit-body">Beskrivelse</label>
+    <textarea id="edit-body" name="body" rows="7" maxlength="2000" required>{{ values.body }}</textarea>
+    {% if not conflict %}
+    <label class="check-label"><input name="rules" type="checkbox" value="1" required><span>Jeg bruker bare fiktive opplysninger, følger samtalereglene og beholder innleggets opprinnelige formål.</span></label>
+    <button>Lagre tekstendringer</button>
+    {% else %}
+    <p class="field-help">Ingenting er lagret. Kopier eventuelle rettelser før du åpner et nytt skjema. Et gammelt skjema kan ikke overskrive den siste versjonen.</p>
+    <a class="button secondary" href="{{ url_for('community.edit', post_id=post.id) }}">Les siste tekst og åpne nytt skjema</a>
+    {% endif %}
+    <a href="{{ url_for('community.detail', post_id=post.id) }}">Avbryt og gå til innlegget</a>
+  </form>
+</section>
+{% endblock %}
